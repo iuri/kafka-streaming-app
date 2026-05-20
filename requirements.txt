@@ -1,0 +1,3 @@
+# confluent-kafka is the official, high-performance Kafka client for Python.
+# It wraps librdkafka (C library) — much faster than kafka-python for production use.
+confluent-kafka==2.4.0
