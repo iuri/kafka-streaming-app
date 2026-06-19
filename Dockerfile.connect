@@ -1,5 +1,7 @@
 FROM confluentinc/cp-kafka-connect:7.5.0
 
-RUN confluent-hub install --no-prompt snowflakeinc/snowflake-kafka-connector:latest
+# RUN confluent-hub install --no-prompt snowflakeinc/snowflake-kafka-connector:latest
+RUN confluent-hub install --no-prompt confluentinc/kafka-connect-jdbc:latest
+RUN confluent-hub install --no-prompt debezium/debezium-connector-postgresql:latest
 
 ENV CONNECT_PLUGIN_PATH="/usr/share/java,/usr/share/confluent-hub-components"

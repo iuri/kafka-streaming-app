@@ -5,7 +5,7 @@ import time
 from order_generator import generate_order
 
 BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
-TOPIC = "orders-stream"
+TOPIC = "orders_stream"
 
 while True:
     try:

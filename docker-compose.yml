@@ -2,12 +2,6 @@
 # No consumers, no API, no extra services.
 # Goal: get a broker running and prove we can write a message to it.
 
-networks:
-  kafka-net:
-    driver: bridge
-
-volumes:
-  kafka-data:
 
 services:
 
@@ -48,14 +42,14 @@ services:
   kafka-connect:
     build:
       context: .
-      dockerfile: Dockerfile.connect
+      dockerfile: Dockerfile.connect 
     restart: always
     container_name: kafka-connect
     depends_on:
       - kafka
+      - postgres
     ports:
       - "8083:8083"
-
     environment:
       CONNECT_BOOTSTRAP_SERVERS: kafka:9092
       CONNECT_REST_PORT: 8083
@@ -88,8 +82,60 @@ services:
       - kafka
     ports:
       - "8080:8080"
-
     environment:
       KAFKA_CLUSTERS_0_NAME: local
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
       KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+
+    restart: always
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@test.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+
+    ports:
+      - "8081:80"
+
+    depends_on:
+      - postgres
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+
+
+
+networks:
+  kafka-net:
+    driver: bridge
+
+volumes:
+  kafka-data:
+  postgres_data:
+  pgadmin_data:
