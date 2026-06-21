@@ -9,3 +9,6 @@ docker exec -it kafka kafka-console-producer --topic orders_stream --bootstrap-s
 
 # check of Kafka has data (outside container)  
 docker exec -it kafka kafka-console-consumer --bootstrap-server kafka:9092 --topic orders_stream --from-beginning
+
+# Check error logs (inside container kafka-connect -- good for silent errors)
+docker logs kafka-connect --tail 100 -f 

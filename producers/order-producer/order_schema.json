@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Order",
+  "type": "object",
+  "required": ["order_id", "customer_id", "products", "product_count", "payment_method", "currency", "amount", "status", "order_timestamp"],
+  "properties": {
+    "order_id": {"type": "string"},
+    "customer_id": {"type": "integer", "minimum": 1},
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["product_id", "quantity", "unit_price", "line_total"],
+        "properties": {
+          "product_id": {"type": "integer", "minimum": 1},
+          "quantity": {"type": "integer", "minimum": 1},
+          "unit_price": {"type": "number", "minimum": 0},
+          "line_total": {"type": "number", "minimum": 0}
+        },
+        "additionalProperties": false
+      }
+    },
+    "product_count": {"type": "integer", "minimum": 0},
+    "payment_method": {"type": "string", "enum": ["credit_card", "paypal", "bank_transfer"]},
+    "currency": {"type": "string", "enum": ["USD", "EUR", "GBP", "BRL"]},
+    "amount": {"type": "number", "minimum": 0},
+    "status": {"type": "string", "enum": ["created", "processing", "shipped", "completed", "returned", "cancelled"]},
+    "order_timestamp": {"type": "string"}
+  },
+  "additionalProperties": false
+}

@@ -20,7 +20,20 @@ while True:
 
 while True:
     order_event = generate_order()
-    producer.send(TOPIC, order_event)
+    print(f"*** Generated order: {order_event}")
+    # ensure compatibility: if generator returns single `product_id`, normalize to `products`
+    if "products" not in order_event:
+        pid = order_event.pop("product_id", None)
+        if pid is not None:
+            order_event["products"] = [{"product_id": pid, "quantity": 1, "unit_price": order_event.get("amount", 0), "line_total": order_event.get("amount", 0)}]
+            order_event["product_count"] = len(order_event["products"])
+        else:
+            order_event["products"] = []
+            order_event["product_count"] = 0
+
+    # use order_id as message key for partitioning
+    key = str(order_event.get("order_id", "")).encode("utf-8")
+    producer.send(TOPIC, value=order_event, key=key)
     producer.flush()
-    print("Produced:", order_event)
+    print(f"Produced: order_id={order_event.get('order_id')} products={order_event.get('product_count')} amount={order_event.get('amount')}")
     time.sleep(1)

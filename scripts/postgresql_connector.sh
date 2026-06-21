@@ -8,10 +8,10 @@ curl -X POST http://localhost:8083/connectors \
       "connector.class": "io.confluent.connect.jdbc.JdbcSinkConnector",
       "tasks.max": "1",
       "topics": "orders_stream",
-      "connection.url": "jdbc:postgresql://172.17.0.1:5432/streaming_lab",
-      "connection.user": "postgres",
-      "connection.password": "admin",
-      
+      "connection.url": "jdbc:postgresql://172.17.0.1:5432/iurix_wh",
+      "connection.user": "kafka",
+      "connection.password": "kafka123!",
+
       "insert.mode": "insert",
       "pk.mode": "none",
       "table.name.format": "bronze.orders_raw",
