@@ -1,20 +1,37 @@
-# Order Producer — Schema and Tests
+# Order Producer — order-generator
 
-This document describes the JSON schema used for orders produced by the `order_generator` and how to run the tests validating the schema and producer normalization.
+This README documents only the `order-producer` example and its tests.
 
-Schema file
-- `order_schema.json` — JSON Schema (Draft-07) that defines the `Order` object. Key fields:
-  - `order_id` (string)
-  - `customer_id` (integer)
-  - `products` (array of objects): each item has `product_id`, `quantity`, `unit_price`, `line_total`
-  - `product_count` (integer)
-  - `payment_method` (enum: `credit_card`, `paypal`, `bank_transfer`)
-  - `currency` (enum: `USD`, `EUR`, `GBP`, `BRL`)
-  - `amount` (number) — total order amount (sum of product `line_total`)
-  - `status` (enum: `created`, `processing`, `shipped`, `completed`, `returned`, `cancelled`)
-  - `order_timestamp` (string, ISO format)
+Files
+- `order_schema.json` — JSON Schema (Draft-07) for an `Order` object.
+- `order_generator.py` — script that emits sample orders (used for local testing).
+- `producer.py` — helper producer wrapper used by the example.
+- `tests/` — pytest tests for schema validation and normalization.
 
-Example order
+Running the generator (development)
+
+From the repository root, in a virtualenv (optional):
+
+```bash
+python producers/order-producer/order_generator.py
+```
+
+Running tests
+
+```bash
+python -m pytest producers/order-producer/tests -q
+```
+
+Schema summary (key fields)
+- `products`: list of product line items (`product_id`, `quantity`, `unit_price`, `line_total`)
+- `product_count`: integer, should equal the number of items in `products`
+- `amount`: numeric total, should equal sum of `line_total` values
+
+Test coverage
+- `test_order_generator.py`: validates generated orders against `order_schema.json` and checks `product_count` and `amount` invariants.
+- `test_producer_normalization.py`: verifies legacy single-`product_id` events are normalized into the `products` list.
+
+Example order (from generator)
 
 ```json
 {
@@ -33,23 +50,3 @@ Example order
 }
 ```
 
-Running tests
-
-Install development dependencies (in the project virtualenv):
-
-```bash
-/Users/iuridearaujo/Projects/Kafka/kafka-streaming-app/.venv/bin/python -m pip install -r requirements-dev.txt
-```
-
-Run pytest from the repository root:
-
-```bash
-/Users/iuridearaujo/Projects/Kafka/kafka-streaming-app/.venv/bin/python -m pytest producers/order-producer/tests -q
-```
-
-What the tests cover
-- `test_order_generator.py`: validates generated orders against the JSON schema and checks `product_count` and `amount` invariants.
-- `test_producer_normalization.py`: verifies legacy single-`product_id` events are normalized into the `products` list.
-
-Next steps
-- If you want, I can add a CI job to run these tests automatically on push or create a JSON Schema registry-compatible artifact.
